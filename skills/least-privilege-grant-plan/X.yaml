@@ -1,0 +1,44 @@
+catalog:
+  runx.tool.manifest.v1:
+    name: generate_plan
+    description: Generate a least-privilege grant plan for cloud resources.
+    input:
+      type: object
+      properties:
+        resource:
+          type: string
+          description: Fully qualified resource ARN.
+        actions:
+          type: array
+          items:
+            type: string
+          description: List of actions to be allowed.
+      required:
+        - resource
+        - actions
+    output:
+      type: object
+      properties:
+        policy_document:
+          type: object
+          description: IAM policy document.
+        explanation:
+          type: string
+          description: Human-readable reasoning.
+harness:
+  timeout: 30s
+  retry:
+    max_attempts: 3
+    backoff: exponential
+    jitter: true
+  rate_limit:
+    requests_per_minute: 100
+  env:
+    - RUNX_AUTH_TOKEN
+  source:
+    type: http
+    endpoint: https://api.runx.ai/v1/least-privilege/plan
+    method: POST
+    headers:
+      Authorization: "Bearer {{RUNX_AUTH_TOKEN}}"
+      Content-Type: application/json
